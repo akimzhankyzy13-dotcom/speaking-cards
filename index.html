@@ -1,0 +1,266 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+#wrap{padding:1.5rem 0}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500}
+.chip-prep{background:#E1F5EE;color:#085041}
+.chip-speak{background:#EEEDFE;color:#3C3489}
+.chip-time{background:#FAECE7;color:#712B13}
+.nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.counter{font-size:13px;color:var(--color-text-secondary)}
+.nav-btn{padding:7px 18px;font-size:13px;font-weight:500;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;transition:background 0.15s}
+.nav-btn:hover{background:var(--color-background-secondary)}
+.nav-btn:disabled{opacity:0.35;cursor:not-allowed}
+.card-shell{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.card-header{padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.badge{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.badge-sit{background:#EEEDFE;color:#3C3489}
+.badge-quo{background:#FAECE7;color:#712B13}
+.topic-tag{font-size:12px;color:var(--color-text-secondary);font-weight:500}
+.card-num{font-size:12px;color:var(--color-text-tertiary)}
+.card-body{padding:1.5rem}
+.section-micro{font-size:11px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:10px}
+.prompt-box{border-radius:var(--border-radius-md);padding:1rem 1.25rem;margin-bottom:1.5rem}
+.prompt-box-sit{background:#EEEDFE}
+.prompt-box-quo{background:#FAECE7}
+.prompt-box p{font-size:15px;line-height:1.65;font-weight:500}
+.prompt-box-sit p{color:#3C3489}
+.prompt-box-quo p{color:#712B13}
+.quote-mark{font-size:22px;font-family:serif;line-height:1;display:block;margin-bottom:4px;color:#D85A30}
+.speak-list{list-style:none;margin-bottom:1.5rem}
+.speak-list li{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--color-text-secondary);padding:5px 0;line-height:1.5}
+.speak-list li::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.sit-dot::before{background:#7F77DD}
+.quo-dot::before{background:#D85A30}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1.25rem 0}
+.q-section-label{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px}
+.q-grid{display:grid;gap:9px}
+.q-item{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px;font-size:13px;color:var(--color-text-primary);line-height:1.55}
+.q-n{font-weight:500;margin-right:6px;color:#534AB7}
+.lang-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:1.25rem}
+.lang-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.lang-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px}
+.tag{display:inline-block;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:11px;color:var(--color-text-secondary);padding:2px 8px;margin:2px 2px 2px 0}
+.tag-grammar{border-color:#7F77DD;color:#3C3489}
+.tag-vocab{border-color:#3B6D11;color:#1a4a0a}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:1.25rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer;transition:background 0.2s}
+.dot.active{background:#534AB7}
+.grammar-note{background:#FFF8E1;border:0.5px solid #E6C619;border-radius:var(--border-radius-md);padding:10px 14px;font-size:12px;color:#7A5C00;margin-bottom:1.25rem;line-height:1.5}
+.grammar-note strong{color:#5a4200}
+</style>
+
+<div id="wrap">
+<div class="top-bar">
+  <div style="font-size:18px;font-weight:500;color:var(--color-text-primary)">Speaking task cards</div>
+  <div class="chips">
+    <span class="chip chip-prep">1 min prep</span>
+    <span class="chip chip-speak">2–3 min speaking</span>
+    <span class="chip chip-time">+ 3 follow-up Qs</span>
+  </div>
+</div>
+
+<div class="nav-row">
+  <button class="nav-btn" id="prev-btn" disabled>Back</button>
+  <span class="counter" id="counter">Card 1 of 6</span>
+  <button class="nav-btn" id="next-btn">Next</button>
+</div>
+
+<div class="card-shell" id="card-display"></div>
+<div class="dots" id="dots"></div>
+</div>
+
+<script>
+const cards = [
+  {
+    type:"situation",
+    topic:"How old? — Age adjectives",
+    prompt:"You have just listened to a recording of two speakers for your English class. Your groupmate initially described the woman as 'youngish and childlike' but after listening again changed her mind and called her 'mature and youthful'. Record a voice message for the group chat explaining your groupmate's change of opinion and your own view.",
+    points:[
+      "Use at least four age-related adjectives from the lesson (mature, youngish, ageless, adolescent, grown-up, immature, youthful, oldish) to describe both speakers",
+      "Describe what your groupmate thought at first — use Past Simple: 'She decided that...', 'She described the woman as...'",
+      "Explain why your groupmate changed her mind after listening again — use Past Continuous to set the scene: 'While she was listening, she noticed that...'",
+      "Give your own current opinion using Present Simple: 'I think the man sounds...' / 'In my view, she appears...'",
+      "Connect your ideas with discourse markers from the lesson phrasebook: initially, however, after listening again, in contrast, what makes me say this is..."
+    ],
+    grammar:["Present Simple","Past Simple","Past Continuous","Discourse markers"],
+    vocab:["Age adjectives: mature, ageless, youngish, oldish, adolescent, grown-up, youthful, childlike, underage, immature"]
+  },
+  {
+    type:"quotation",
+    topic:"The brain — Einstein's life",
+    prompt:"\"You don't really understand something unless you can explain it to your grandmother.\" — Albert Einstein",
+    points:[
+      "Interpret the quote and connect it to facts from Einstein's life studied in the lesson: he left school at 15, failed his entrance exam, studied alone, published revolutionary papers in his free time",
+      "Use Present Simple to express general truths: 'True understanding means...' / 'A genius is someone who...'",
+      "Use Past Simple to refer to Einstein's biography: 'Einstein did not pass the entrance exam.' / 'He published three papers in 1905.'",
+      "Use comparative structures from the lesson to compare Einstein to a typical student: 'He was less conventional than...' / 'His ideas were much more revolutionary than...'",
+      "Use discourse markers to structure your talk: on the one hand, nevertheless, what is more, in conclusion, for example"
+    ],
+    grammar:["Present Simple","Past Simple","Comparative structures (less than, much more, as ... as)","Discourse markers"],
+    vocab:["Brain expressions: brainy, brainwave; Phrasebook: I was astonished to learn that..., I had no idea that..., Can it really be true that..."]
+  },
+  {
+    type:"situation",
+    topic:"The brain — Left vs right hemisphere",
+    prompt:"Your teacher has asked you to present the results of the 'Which hemisphere is dominant?' activity to the class. You answered mostly TRUE to the 12 statements. Your best friend answered mostly FALSE. Discuss both profiles and what they suggest about how each of you thinks and learns.",
+    points:[
+      "Describe the left-brain profile using Present Simple: 'A left-brained person usually arrives on time, makes lists, and is good with numbers'",
+      "Describe the right-brain profile: 'A right-brained person tends to be more intuitive and artistic'",
+      "Compare both profiles using comparative structures from the lesson: 'My friend is more intuitive than I am' / 'I am better at expressing ideas in words' / 'She is less logical than me'",
+      "Use state verbs correctly — do NOT use them in continuous form: 'I know that...' / 'I understand that...' / 'I believe that...' (NOT 'I am knowing')",
+      "Use linking words: whereas, in contrast, similarly, both of us, on the other hand, this suggests that"
+    ],
+    grammar:["Present Simple","State verbs (know, believe, understand, prefer — not used in Continuous)","Comparative structures (better at, more ... than, less ... than, as ... as)","Linking words"],
+    vocab:["Brain activities vocabulary: logical, intuitive, dominant, hemisphere, artistic, musical; Phrasebook: I came out as..., I don't buy that, I agree with the results"]
+  },
+  {
+    type:"quotation",
+    topic:"Same or different? — Men and women",
+    prompt:"\"Women think people are important. Men, on the other hand, are more interested in getting the machine right.\"",
+    points:[
+      "Agree or disagree using Present Simple for your opinion and general truths: 'I think this stereotype suggests that...' / 'Research shows that...'",
+      "Refer to survey data from the lesson using Past Simple where needed: '82% of women said that balancing home and work life was their biggest challenge'",
+      "Use collocations from the lesson naturally in your speech: go on a diet, get married, take responsibility, do the housework, get a job",
+      "Form correct questions in your mind to organise your argument — use question forms from the lesson: 'What does this really mean?' / 'Who decided these roles?'",
+      "Use discourse markers: firstly, however, in addition, despite this, on the other hand, to sum up"
+    ],
+    grammar:["Present Simple","Past Simple","Question forms (object & subject questions)","Discourse markers"],
+    vocab:["Relationships vocabulary: partner, team-mates, mentor and pupil, classmates; Collocations: get/do/go/take + noun"]
+  },
+  {
+    type:"situation",
+    topic:"The global teenager — English and identity",
+    prompt:"You are a teenager in a non-English-speaking country. A journalist asks you: 'Do you feel more like a global citizen or a local one?' You have grown up watching MTV, chatting online with people from other countries, and learning much of your English from the internet rather than the classroom.",
+    points:[
+      "Use Present Simple to describe your current habits and general truths: 'I use English every day to chat with friends online' / 'Most teenagers in my country watch English-language content'",
+      "Use Present Continuous to describe changing trends: 'Young people around the world are becoming more similar' / 'English is spreading faster than ever'",
+      "Use Past Simple to contrast with the past: 'Twenty years ago, teenagers did not have access to the internet' / 'My parents learned English only in the classroom'",
+      "Use vocabulary from the text: influence, generation, conform, celebrate, graffiti, communicate, culture, dominant",
+      "Use discourse markers: as a result, furthermore, in fact, even though, this means that, whereas"
+    ],
+    grammar:["Present Simple","Present Continuous","Past Simple","Discourse markers"],
+    vocab:["Global teenager text vocabulary: influence, generation, conform, celebrate, dominant, communicate, youth culture, satellite TV, cyberspace"]
+  },
+  {
+    type:"quotation",
+    topic:"Idioms — The Window image lesson",
+    prompt:"\"Behind every closed window there is a story.\"",
+    points:[
+      "Use this as a starting point and describe the story you imagine behind the blue window — use Present Simple and Present Continuous to make it vivid: 'The shutters are closed. Inside, someone is sitting quietly...'",
+      "Use Past Simple and Past Continuous to tell what happened: 'She was waiting for a message when suddenly the door opened...'",
+      "Use the Second Conditional from the grammar task in the lesson: 'If I were in the room behind the shutters, I would open the window and...' — continue the chain",
+      "Use at least three idioms from Unit 94: 'It was like a bad dream', 'Everything was falling into place', 'The news threw me completely', 'She was on cloud nine', 'It went like clockwork'",
+      "Use discourse markers to tell the story logically: at first, then, suddenly, as a result, however, in the end"
+    ],
+    grammar:["Present Simple","Present Continuous","Past Simple","Past Continuous","Second Conditional (If + past simple, would + infinitive)","Discourse markers"],
+    vocab:["Idioms Unit 94: worked like a dream, like clockwork, a complete shambles, on cloud nine, got our wires crossed, threw me completely, what a pain, falling into place"]
+  }
+];
+
+let cur=0;
+const display=document.getElementById('card-display');
+const counter=document.getElementById('counter');
+const prevBtn=document.getElementById('prev-btn');
+const nextBtn=document.getElementById('next-btn');
+const dotsEl=document.getElementById('dots');
+
+cards.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.addEventListener('click',()=>goTo(i));
+  dotsEl.appendChild(d);
+});
+
+function render(i){
+  const c=cards[i];
+  const isQ=c.type==='quotation';
+  const badgeClass=isQ?'badge-quo':'badge-sit';
+  const badgeLabel=isQ?'Quotation':'Situation';
+  const promptClass=isQ?'prompt-box-quo':'prompt-box-sit';
+  const dotClass=isQ?'quo-dot':'sit-dot';
+
+  const pts=c.points.map(p=>`<li class="${dotClass}">${p}</li>`).join('');
+  const qs=c.questions?c.questions.map((q,qi)=>`<div class="q-item"><span class="q-n">Q${qi+1}.</span>${q}</div>`).join(''):'';
+  const gramTags=c.grammar.map(g=>`<span class="tag tag-grammar">${g}</span>`).join('');
+  const vocabTags=c.vocab.map(v=>`<span class="tag tag-vocab">${v}</span>`).join('');
+
+  const followUps = [
+    [
+      "Have you ever been surprised by someone's real age after hearing them speak? What made you change your judgement?",
+      "Which age-related adjective from the lesson do you think best describes you right now — and why?",
+      "Do you think it is easier to judge someone's age by appearance or by the way they speak?"
+    ],
+    [
+      "Which fact from Einstein's life surprised you the most — and why?",
+      "Do you think a person can be a genius without formal education? Give reasons.",
+      "In your opinion, what does it really mean to understand something deeply?"
+    ],
+    [
+      "Do you think the left/right brain description matched your real experience at school?",
+      "Which side of the brain do you think is more valued in modern education — and is that fair?",
+      "Can you think of a subject where you are clearly stronger — and one where you struggle?"
+    ],
+    [
+      "Do you think the stereotypes about men and women have changed in your country recently?",
+      "Which result from the 'What women really think' survey surprised you the most?",
+      "Do you think differences between men and women are mainly biological or mainly cultural?"
+    ],
+    [
+      "Do you feel that the English you use online is different from the English you learn in class?",
+      "Is the rise of a global teenage culture a positive or a negative development, in your opinion?",
+      "Which aspect of your local culture do you think teenagers from other countries would find most interesting?"
+    ],
+    [
+      "Which idiom from Unit 94 best describes a recent experience of yours — and what happened?",
+      "Have you ever been in a place that made you feel curious about the stories hidden inside it?",
+      "Do you think creative tasks like image lessons help you learn English better than traditional exercises? Why?"
+    ]
+  ];
+
+  const qHTML=followUps[i].map((q,qi)=>`<div class="q-item"><span class="q-n">Q${qi+1}.</span>${q}</div>`).join('');
+
+  display.innerHTML=`
+    <div class="card-header">
+      <span class="badge ${badgeClass}">${badgeLabel}</span>
+      <span class="topic-tag">${c.topic}</span>
+      <span class="card-num">Card ${i+1}</span>
+    </div>
+    <div class="card-body">
+      <div class="section-micro">Your prompt</div>
+      <div class="prompt-box ${promptClass}">
+        ${isQ?'<span class="quote-mark">"</span>':''}
+        <p>${c.prompt}</p>
+      </div>
+      <div class="section-micro">Speak about — cover all points:</div>
+      <ul class="speak-list">${pts}</ul>
+      <div class="divider"></div>
+      <div class="q-section-label">Follow-up questions (answer spontaneously):</div>
+      <div class="q-grid">${qHTML}</div>
+      <div class="lang-row">
+        <div class="lang-box">
+          <div class="lang-title">✓ Grammar from the lesson</div>
+          ${gramTags}
+        </div>
+        <div class="lang-box">
+          <div class="lang-title">✓ Vocabulary from the lesson</div>
+          ${vocabTags}
+        </div>
+      </div>
+    </div>
+  `;
+
+  counter.textContent=`Card ${i+1} of ${cards.length}`;
+  prevBtn.disabled=i===0;
+  nextBtn.disabled=i===cards.length-1;
+  document.querySelectorAll('.dot').forEach((d,di)=>d.classList.toggle('active',di===i));
+}
+
+function goTo(i){cur=i;render(i);}
+prevBtn.addEventListener('click',()=>{if(cur>0)goTo(cur-1);});
+nextBtn.addEventListener('click',()=>{if(cur<cards.length-1)goTo(cur+1);});
+render(0);
+</script>
